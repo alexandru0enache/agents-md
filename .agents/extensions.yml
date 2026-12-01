@@ -1,0 +1,28 @@
+# .agents/extensions.yml — project event-governance hooks
+#
+# Register extra gates that fire before/after a governance event. This is ENFORCEMENT, not a
+# reminder: a registered hook runs whether or not anyone read AGENTS.md.
+#
+# Shape (one event per key; each value is a list):
+#
+# hooks:
+#   before_<event>:
+#     - id: short-id
+#       enabled: true          # omit or true = on; false = off
+#       optional: false        # false = blocks the event; true = warns and continues
+#       command: "path/to/gate.sh"     # a script, or a "note: ..." for a human step
+#       description: what it does and why
+#
+# Events: before_commit, before_deploy, before_release, before_prod, before_data_export, ...
+#
+# Pre-populated with ZERO hooks. Add entries only for events where drift is expensive
+# (prod, security, data). Generic governance stays in AGENTS.md; nothing here is required.
+#
+# Example (delete these when you add a real gate):
+# hooks:
+#   before_deploy:
+#     - id: example-deploy-gate
+#       enabled: true
+#       optional: false
+#       command: "scripts/example-deploy-gate.sh"
+#       description: "Example — delete this. A gate that blocks deploy until it passes."

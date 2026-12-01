@@ -1,0 +1,35 @@
+name: eval-governance
+
+# Empirical check that AGENTS.md changes agent behavior (see eval/README.md).
+# NOT wired to every push: each run costs model credits. Trigger on demand or weekly.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1' # Mondays 06:00 UTC
+  pull_request:
+
+# Skip unless a provider key is actually configured — otherwise this job is a no-op.
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    if: ${{ secrets.PROVIDER_API_KEY != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm install -g promptfoo@latest
+
+      - name: Run governance behavior eval
+        # Model is in eval/promptfooconfig.yaml (edit the id: line). Wire your
+        # provider's key in as this secret.
+        env:
+          PROVIDER_API_KEY: ${{ secrets.PROVIDER_API_KEY }}
+        run: |
+          promptfoo eval -c eval/promptfooconfig.yaml --no-cache --repeat 3

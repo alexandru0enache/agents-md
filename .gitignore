@@ -1,0 +1,16 @@
+# 3rd-party cloned reference library — read/borrow only, never committed.
+# (reference/ holds shallow clones of other projects; it is NOT part of the template.)
+/reference/
+
+# Python caches from py_compile / running the scripts
+__pycache__/
+*.pyc
+
+# scratch dir used by the ADOPT.md verification block
+_adopt_check/
+
+# OS / editor cruft
+.DS_Store
+*.swp
+*.swo
+*~

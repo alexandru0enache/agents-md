@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Pre-commit hook - enforces the docs gate before a commit lands.
+#
+# Three gates, all must pass:
+#   1. check_docs.sh       - a tracked-source change must also change a governance doc.
+#   2. check-docs.py       - no fact may be restated in more than one governance doc.
+#   3. check_file_size.sh  - no source file exceeds MAX_LINES_PER_FILE lines.
+#
+# Install once, from the repo root:  git config core.hooksPath .githooks
+# (This makes git run this file on every `git commit`.)
+set -u
+
+repo_root="$(git rev-parse --show-toplevel)"
+if [ -z "$repo_root" ]; then
+  echo "pre-commit: not inside a git repo - skipping docs gate."
+  exit 0
+fi
+
+# Only gate when files are actually staged.
+if ! git diff --cached --name-only | grep -q .; then
+  exit 0
+fi
+
+# Gate 1: a tracked-source change must be accompanied by a governance doc update.
+git diff --cached --name-only | bash "$repo_root/scripts/check_docs.sh"
+status=$?
+if [ "$status" -ne 0 ]; then
+  exit "$status"
+fi
+
+# Gate 2: fact-ownership. Only if governance docs exist in this repo.
+if [ -f "$repo_root/AGENTS.md" ] || [ -f "$repo_root/docs/REPO_STATE.md" ] || [ -f "$repo_root/docs/LESSONS.md" ]; then
+  python3 "$repo_root/scripts/check-docs.py"
+  status=$?
+  if [ "$status" -ne 0 ]; then
+    exit "$status"
+  fi
+fi
+
+# Gate 3: no monoliths. Check the staged source files against the line cap.
+( cd "$repo_root" && git diff --cached --name-only | bash "$repo_root/scripts/check_file_size.sh" )
+exit $?

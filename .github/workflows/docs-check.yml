@@ -1,0 +1,38 @@
+name: docs-check
+
+# Cross-machine backstop for the docs gate. The local pre-commit hook is the primary
+# enforcement; these steps run on push to main and on PRs so a commit that bypassed the
+# local hook (e.g. --no-verify, or a repo cloned without the hook) still fails CI.
+# Delete this file to disable.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  docs-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Docs gate (governance doc required)
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            base=$(git rev-parse HEAD^ 2>/dev/null || echo $GITHUB_SHA)
+            range="${base}...HEAD"
+          else
+            range="${{ github.base_ref }}...HEAD"
+          fi
+          echo "Checking diff range: ${range}"
+          git diff --name-only "${range}" | bash scripts/check_docs.sh
+
+      - name: Docs gate (fact ownership)
+        # Compares all canonical governance docs present in the checked-out repo.
+        run: python3 scripts/check-docs.py
+
+      - name: Docs gate (no monoliths)
+        # Checks all tracked source files against MAX_LINES_PER_FILE (default 400).
+        run: git ls-files | bash scripts/check_file_size.sh

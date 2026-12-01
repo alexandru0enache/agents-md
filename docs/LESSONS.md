@@ -1,0 +1,25 @@
+# Lessons Learned
+
+> **Template note:** replace every `[PLACEHOLDER]` with a project value and delete every `<!-- ... -->`
+> guidance comment — see the "Before first use" checklist in [`../AGENTS.md`](../AGENTS.md).
+
+Chronological log of gotchas / API surprises / problems and their resolutions.
+**Append dated entries** so the next session doesn't re-hit them. Promote a repeated
+gotcha to a hard rule in `AGENTS.md`.
+
+- **[2026-12-01] Governance prose does not measurably change a strong model's behavior — the gates do** — ran a real-agent A/B: the template vs a no-docs control vs superpowers vs gstack, on the local model polystrata/tiel-coder. Output quality and concrete bug-fix/verification behavior were identical (ceiling) across all four; the only thing that differed (ask-vs-proceed on an ambiguous task) was non-deterministic the same way with and without docs.
+  - **Category:** behavior
+  - **Fix/lesson:** For a strong model, the template's hard-rules prose is redundant — the model already behaves the way the rules describe (the star repos are in its training data). The template's real leverage is its **enforced gates** (pre-commit / CI blocking forgotten doc updates, fact-ownership, line caps), not the memory of the rules. Design and sell the template around enforcement, and treat any "docs changed behavior" claim as unproven until tested against a no-docs control on the *same* model.
+  - **Verify:** Empirically, in `E:/tmp/pf_test/experiment/FINDINGS.md` — quality 100/100 for hybrid (n=6) and control (n=3); behavioral Part A 100% correct+verified for all four; Part B ask/proceed split present in control's 3 runs (ask / proceed / both), so it is not a stable doc effect.
+
+- **[2026-12-01] Fold Spec Kit's structure into the governance layer — constitution + trigger chain + event-anchored gates; skip the generic checkpoint** — Pulled from github/spec-kit: the constitution (a versioned law file that supersedes all other practices), the clarify -> plan -> implement -> converge -> review trigger chain with per-step handoffs, and the .specify/extensions.yml before_*/after_* hook registry.
+  - **Category:** process
+  - **Fix:** Kept agents-md's skills as the structure (validated: this model respects explicit plans) and added (1) a constitution framing on AGENTS.md with version + amendment governance, (2) a top-level Trigger chain so the sequence and handoffs are explicit instead of a flat rule list, and (3) an opt-in `.agents/extensions.yml` where a project registers event-scoped enforcement gates (pre-populated with zero hooks). Deliberately did NOT add a generic scope-checkpoint / drift-detector skill: the drift spike showed 0/9 drift, so a generic checkpoint adds nothing for this model.
+  - **Verify:** git diff on AGENTS.md/.skills; the registry parses as empty YAML; gates remain the only enforcement.
+
+- **[YYYY-MM-DD] [title]** — [the problem, the discovery, and the resolution].
+  - **Category:** [toolchain | API | behavior | geometry | process]
+  - **Fix:** [what actually worked]
+  - **Verify:** [how you confirmed it]
+
+<!-- Keep entries terse but self-contained: the reader shouldn't need the chat to understand them. -->

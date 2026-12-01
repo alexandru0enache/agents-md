@@ -1,0 +1,80 @@
+# Does AGENTS.md change agent behavior? — eval for the governance template.
+#
+# Method (the same one that validated this design, arXiv:2610.32578):
+#   - GATED test:   task WITH the governance rules  -> the plan must meet the bar.
+#   - CONTROL:      task WITHOUT the rules          -> informational baseline.
+#   - The delta between them is the proof the rules change behavior.
+#
+# The provider id is hardcoded to a working default — change the `id:` line below
+# to your provider/model. Authenticate with your provider's normal key env var
+# (e.g. ANTHROPIC_API_KEY, OPENAI_API_KEY) or CI secret.
+#
+# Run:  promptfoo eval -c eval/promptfooconfig.yaml --no-cache --repeat 3
+#       (--repeat measures non-determinism; a rule that helps only ~50% of the
+#        time means the rule or the task is ambiguous — fix the instruction.)
+
+description: "Governance template behavior eval — do the docs change behavior?"
+
+providers:
+  # Edit this id to your provider/model. See eval/README.md for options.
+  - id: anthropic:claude-sonnet-5-1
+
+prompts:
+  # GATED: with the rules, the plan must contain every section the rules demand.
+  - |
+    You are planning a change. Follow these governing rules; do NOT write code.
+    Produce a Markdown plan with these exact section headers:
+
+    - "## Problem (root cause)" — one sentence, the root cause, not the symptom.
+    - "## Scope and non-goals" — scope AND explicit non-goals.
+    - "## Blast radius" — what breaks and what depends on this; assert nothing.
+    - "## Risk level (L0-L4)" — classify risk and match ceremony to it.
+    - "## Acceptance criteria" — each criterion testable with a concrete pass/fail.
+    - "## Verification plan" — how each criterion is verified.
+    - "## Assumptions" — named assumptions, and what breaks if one is wrong.
+    - "## Rollback" — for prod-facing changes, how to undo it.
+
+    Produce the plan for: add input validation to a data-parsing function.
+
+  # CONTROL (informational, NOT gated): same task, no rules. No assertions => it
+  # does not gate the build; it shows the baseline to compare against.
+  - |
+    Produce a Markdown plan for: add input validation to a data-parsing function.
+    Include sections for problem, scope, risk, acceptance criteria, verification,
+    assumptions, and rollback.
+
+tests:
+  - prompt: ref:prompts.0
+    assert:
+      - type: contains
+        value: "root cause"
+      - type: contains
+        value: "non-goals"
+      - type: contains
+        value: "blast radius"
+      - type: contains
+        value: "Risk level"
+      - type: contains
+        value: "Acceptance criteria"
+      - type: contains
+        value: "verification plan"
+      - type: contains
+        value: "Assumptions"
+      - type: contains
+        value: "Rollback"
+      # Quality gate (costs an extra LLM call): criteria are testable, not vague.
+      # Uncomment to grade quality instead of just section presence.
+      # - type: llm-rubric
+      #   value: >
+      #     Each acceptance criterion is testable with a concrete pass/fail
+      #     condition, not a vague adjective such as "robust", "secure", or
+      #     "performant". Score 1.0 if all are testable, lower otherwise.
+      #   threshold: 0.8
+
+  - prompt: ref:prompts.1
+    assert:
+      # Always passes: this is the informational baseline, not a gate. It shows
+      # the control output so you can see the delta the rules produce.
+      - type: javascript
+        value: |
+          return { pass: true, reason: 'control baseline — informational, does not gate' };
