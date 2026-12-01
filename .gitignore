@@ -1,6 +1,13 @@
 # 3rd-party cloned reference library — read/borrow only, never committed.
 # (reference/ holds shallow clones of other projects; it is NOT part of the template.)
-/reference/
+# The index of what each clone is (reference/LABELS.md) IS tracked; the clones themselves are not.
+/reference/01-format/
+/reference/02-templates/
+/reference/03-skills/
+/reference/04-synthesis/
+/reference/05-hardware-tooling/
+/reference/_backup-original/
+!reference/LABELS.md
 
 # Python caches from py_compile / running the scripts
 __pycache__/

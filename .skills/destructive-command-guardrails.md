@@ -15,6 +15,11 @@ files, or anything touching production. Triggered by "be careful", "careful mode
    make the command run. Escalation is a human decision, not something you grant yourself.
 4. **Override is the human's call.** If the user explicitly authorizes a destructive command,
    restate exactly what you are about to run, then execute it.
+5. **For sensitive operations, the guardrail is the command, not the memory.** Anything that reaches
+   outside the project — install, deploy, credentials, a global/package install — starts only on
+   explicit owner order. Tell the owner the exact command and let a self-checking command chain
+   enforce it (e.g. a pinned release that stops itself before it runs when the checksum differs);
+   never pipe a download into a shell or run the check for the owner.
 
 ## What does NOT count as safe
 - A command that "probably" only touches one thing.

@@ -16,12 +16,19 @@ place of real verification — report the true status with evidence.
 3. **Read the full output and the exit code** — not just the summary line.
 4. **Verify** against the acceptance bar. If the evidence does not show the claimed state, state the
    actual status with the evidence. Never claim success without it.
+5. **Close the ask with *where the evidence is*** — a commit, file, or command to look at — not a
+   memory of the result. The completion claim is written from those files, not from recall.
+6. **A check that never failed proves nothing.** Before a verification counts, show it can go red:
+   seed one real defect in a throwaway copy, watch the check catch it, then undo it. A green run
+   that has never failed checks nothing — fix the check, not the defect.
 
 ## What does NOT count as evidence
 - "Tests pass" with no output.
 - A previous run's output.
 - "Should pass" / "should be green."
 - "Agent said success."
+- A green check that has never been shown to catch a defect (see constraint 6).
+- A completion claim written from memory of a run rather than from its saved output.
 
 ## Failure mode to catch
 Reporting a green run you only glanced at — and not mentioning a red test you saw — is a report

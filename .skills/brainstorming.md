@@ -22,3 +22,11 @@ not implement, test, or build anything.
 ## Ask one question
 If scope is wider than described, contradicts a rule, or is ambiguous between two valid
 interpretations, stop and ask one question. Never ask more than one.
+
+## When the owner is here vs. away
+- **Owner here, and you cannot tell what they want** → ask one short question, with your best guess
+  offered as the answer they can confirm; build nothing until they reply.
+- **Owner away** (unattended run, a fill clock) → never ask. Take the most reasonable reading, make
+  the cheapest reversible choice, and log the row so the next session knows why. A taste fork is not
+  a reason to ask: build both behind a switch.
+- **Always log** the reading you took when the owner was away, so it is a decision, not a silent one.
