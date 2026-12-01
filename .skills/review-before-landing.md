@@ -23,10 +23,10 @@ context: `.skills/preserve-context.md`.
 5. **Report by severity.** State each finding as: what, where, why it matters, how bad if it ships.
    Block on anything that can break production, corrupt data, or be a security hole.
 6. **A diff is not "done" until it's reviewed.** Surface the review before the merge. Review by a
-   *separate pass* — a different model when one is available, otherwise a human — not by the
-   builder re-reading its own work; the builder fixes each finding or records why it disagrees, in
-   rounds until the reviewer converges. For safety- or cost-critical work, the reviewer must be
-   someone other than the author.
+   *separate pass* — a subagent (ideally a different model), not the builder re-reading its own
+   work; the subagent confirms with its own evidence, the builder fixes each finding or records why
+   it disagrees, in rounds until the reviewer converges. For safety- or cost-critical work, the
+   reviewer must be someone other than the author.
 
 ## What does NOT count as a review
 - "Looks good to me" with no reasoning.

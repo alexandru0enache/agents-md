@@ -39,6 +39,20 @@ Fill this in before writing code. Keep it short; push detail into the linked doc
 9. **Rollback / recovery.** For prod-facing changes: how you undo it, and proof it works.
 10. **The diff.** The smallest coherent change that satisfies the criteria. One focus per plan.
 
+## Part 1b — State the riskiest slice
+For the part that carries the logic — money, prices, scores, permissions, a state machine, a parser,
+a protocol — write down what it promises so it is checkable, not just "verify it":
+
+- **State.** What can exist; what values each field may take.
+- **Transitions.** Each step that changes state, and the values it is tried with.
+- **Preconditions.** When each step is allowed.
+- **Postconditions.** What the step guarantees, and what it leaves alone.
+- **Invariants.** What always holds in every reachable state.
+- **Liveness.** What must eventually happen, and under which assumptions.
+
+Put the riskiest slice behind the earliest seam so it can be cut cheap, and say how each is checked.
+See `.skills/must-not-break.md`.
+
 ## Part 2 — Classify risk (proportionate ceremony)
 - **L0 trivial** (cosmetic, copy, rename, docs): one sentence. Low scrutiny.
 - **L1 small feature / bugfix** (one module, easy to revert): the brief above. Review before merge.
