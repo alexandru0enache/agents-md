@@ -26,24 +26,20 @@ memory**: the hook blocks the commit when a rule is broken, so the agent doesn't
 
 ## To adopt this in a new repo
 
-1. Copy `AGENTS.md`, `.agents/extensions.yml`, `scripts/check_docs.sh`, `scripts/check-docs.py`,
-   `scripts/check_file_size.sh`, `.githooks/pre-commit`, `.github/workflows/docs-check.yml`,
-   `.skills/`, `adr/TEMPLATE.md`, and `docs/` into the repo.
-2. Replace every `[PLACEHOLDER]` in `AGENTS.md` and the docs with project-specific values; delete every
-   `<!-- ... -->` guidance comment.
-3. Point `DOC_GATE_TRIGGER_DIRS` (in `scripts/check_docs.sh`) at this repo's real source dirs.
-4. (Optional) Set `MAX_LINES_PER_FILE` in `scripts/check_file_size.sh` to this repo's line cap.
-5. Install the docs gate hook, from the repo root: `git config core.hooksPath .githooks`.
-6. Fill in `docs/REPO_STATE.md` with the current state.
+Paste one file into an LLM that can write files, opened in the target repo. There is nothing to edit
+and nothing to fill in — the prompt fetches the template itself, derives the project values from the
+repo, installs the hook, and runs the gates.
 
-> **Gotchas when copying by hand:**
-> - These are **dotfiles / dot-dirs** (`.githooks`, `.github`, `.skills`, `.agents`) — a naive
->   `cp src/* dst/` or a file-manager copy **skips them**. Copy the dotted names explicitly, or use
->   `cp -a` / `rsync -a`. If `.githooks/pre-commit` is missing, the local gate silently does not run
->   (only the CI backstop remains).
-> - **Do not copy `reference/`** — it is a ~64 MB library of borrowed clones, not part of the system.
-> - It is **not zero-config**: steps 2–6 are required, or the gate blocks commits (e.g. a stale
->   `DOC_GATE_TRIGGER_DIRS`) or the hooks do not run.
+| Situation | Paste |
+|---|---|
+| Repo has no agent docs yet | [`ADOPT.md`](ADOPT.md) |
+| Repo has stale agent docs to replace | [`ADOPT-MIGRATE.md`](ADOPT-MIGRATE.md) |
+| LLM has no network / no `git` | [`BOOTSTRAP.md`](BOOTSTRAP.md) — same prompt, every file embedded |
+
+`BOOTSTRAP.md` is generated (`python3 scripts/build-bootstrap.py`) from `ADOPT.md` plus the system
+files; CI fails if it drifts. All three prompts are strict about two things: **do not copy
+`reference/`** (a ~64 MB library of borrowed clones), and **do not edit `scripts/check-docs.py` to
+make the gate pass** — fix the docs instead.
 
 ## Reference library
 

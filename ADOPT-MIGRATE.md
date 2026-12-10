@@ -1,123 +1,102 @@
-# ADOPT-MIGRATE.md — prompt to replace stale agentic docs in a target repo
+# ADOPT-MIGRATE.md — zero-setup prompt to replace stale agent docs in a repo
 
-This file is a **self-contained prompt**. Copy everything below the rule line, replace the two
-`[PLACEHOLDER]` placeholders with the real paths, and paste it to an agent (Claude, Codex, Cursor,
-OpenCode, …) that has write access to the target repo. It is intentionally verbose because migrating
-over existing docs is where content gets silently lost.
+**How to use:** open the repo whose agent docs are stale, paste this entire file into an LLM that can
+read and write files. Nothing to edit, no path to fill in. It replaces the old agent/governance docs
+with this system and folds in whatever is still true.
+
+If the LLM has no network access, use [`BOOTSTRAP.md`](BOOTSTRAP.md) with the migration notes below.
 
 This file itself is **not** part of the governance system and is **not** copied into target repos.
 
 ---
 
-**Copy from here down:**
+You are replacing a repository's existing agent-instruction / governance docs with a lean,
+mechanically-enforced system. Migration is where content gets silently lost, so inventory before you
+delete and report what you discarded.
 
----
+**Template source (public, read-only):** `https://github.com/alexandru0enache/agents-md`
 
-You are replacing the **stale / outdated agentic-doc governance** in a target repository with a lean,
-mechanically-enforced system. The target repo already has some agent instructions (e.g. `AGENTS.md`,
-`CLAUDE.md`, `.cursor/rules.md`, `.cursorrules`, `CONTRIBUTING.md`, `CONVENTIONS.md`, a
-`.github/CLAUDE.md`, …) that are out of date. Do **not** append to them or leave duplicates —
-**supersede** them.
+## 1. Locate the target and fetch the template (never ask)
 
-- **Template source (read-only):** `[TEMPLATE_REPO_PATH]`
-- **Target repo (write here):** `[TARGET_REPO_PATH]`
+- Target repo root = `git rev-parse --show-toplevel`. If that fails, stop — a migration needs history
+  to be reversible.
+- Clone the template to a scratch dir outside the target:
 
-## 0. Discover what's there (read-only)
+```bash
+gh repo clone alexandru0enache/agents-md "$TMPDIR/agents-md-bootstrap" -- --depth 1 \
+  || git clone --depth 1 https://github.com/alexandru0enache/agents-md "$TMPDIR/agents-md-bootstrap" \
+  || ( mkdir -p "$TMPDIR/agents-md-bootstrap" && \
+       curl -fsSL https://codeload.github.com/alexandru0enache/agents-md/tar.gz/refs/heads/main \
+       | tar -xz -C "$TMPDIR/agents-md-bootstrap" --strip-components=1 )
+```
 
-Inventory every existing agent / governance doc in the target repo **before** touching anything:
+Never copy the template's `reference/` directory.
 
-- Common names: `AGENTS.md`, `AGENT.md`, `CLAUDE.md`, `.cursor/rules.md`, `.cursorrules`,
-  `CONTRIBUTING.md`, `CONVENTIONS.md`, `DOCS.md`, and any `*.md` under `.github/` or `docs/` that
-  instructs an agent.
-- For each, note (a) which rules / conventions are still **valid** for this repo (build command,
-  source layout, naming conventions, toolchain), and (b) which are **stale** (outdated, contradictory,
-  or generic boilerplate).
-- **Report this inventory back to the user before you change anything.**
+## 2. Inventory the old docs (read-only first)
 
-## 1. Install the new system
+Find every agent/governance doc: `AGENTS.md`, `AGENT.md`, `CLAUDE.md`, `GEMINI.md`,
+`.cursor/rules*`, `.cursorrules`, `.github/copilot-instructions.md`, `CONTRIBUTING.md`,
+`CONVENTIONS.md`, and any whole directories that exist only to drive an agent (e.g. `.agent/`,
+`.agentcortex/`, `.claude/`, `.codex/`, `.antigravity/`, `.agents/skills/`).
 
-From `[TEMPLATE_REPO_PATH]`, copy into the target repo root:
+For each file record: (a) facts that are still true (build command, source layout, naming,
+toolchain, milestones, open decisions) and (b) content that is stale. You will need this list for
+step 6.
 
-- `AGENTS.md`
-- `.agents/extensions.yml`
-- `README.md`
-- `scripts/check_docs.sh`, `scripts/check-docs.py`, `scripts/check_file_size.sh`,
-  `scripts/list-placeholders.py`
-- `.githooks/pre-commit`
-- `.github/workflows/docs-check.yml`
-- `.skills/` (whole folder)
-- `adr/TEMPLATE.md`
-- `docs/` (whole folder)
+## 3. Install the system
 
-These include **dotfiles / dot-dirs** (`.githooks`, `.github`, `.skills`, `.agents`). Copy the
-dotted names explicitly (e.g. `cp -a` / `rsync -a`); a plain `cp src/* dst/` skips them. Preserve the
-existing `.git`. Do not overwrite files that already exist with the same name unless asked — place the
-template alongside, or ask first.
+Copy into the target repo root (dotted names explicitly — `cp -a` / `rsync -a` skips nothing):
 
-## 2. Supersede the stale docs
+- `AGENTS.md`, `.agents/extensions.yml`, `.skills/` (whole folder), `adr/TEMPLATE.md`, `docs/` (whole folder)
+- `scripts/check_docs.sh`, `scripts/check-docs.py`, `scripts/check_file_size.sh`, `scripts/list-placeholders.py`
+- `.githooks/pre-commit`, `.github/workflows/docs-check.yml`
+- `README.md` — only if the target has none
 
-- The new `AGENTS.md` is now the single source of truth. **Replace** the stale `AGENTS.md` (and any
-  other doc that duplicates governance — e.g. a stale `CLAUDE.md` / `.cursorrules` / a governance
-  section of `CONTRIBUTING.md`) — don't leave both.
-- If the team or a tool still reads a specific file (e.g. `CLAUDE.md` for Cursor/Claude), either
-  replace its contents with the new system or add a one-line pointer to `AGENTS.md`. **Ask the user
-  which they prefer** — don't silently drop it.
-- Keep repo-specific **non-governance** content that is still valid (getting-started, API notes,
-  non-agent contribution rules) — relocate it somewhere sensible, don't delete it.
+## 4. Supersede the old docs (decide, don't ask)
 
-## 3. Migrate the still-valid repo facts
+- `AGENTS.md` becomes the single source of truth — **replace** the old one outright.
+- Other tool-specific files that must keep existing (`CLAUDE.md`, `GEMINI.md`,
+  `.github/copilot-instructions.md`, `.cursorrules`) — replace their contents with a one-line pointer
+  to `AGENTS.md`. Don't delete them (tools read them); don't leave duplicated rules in them.
+- Delete directories that exist only for the old agent system, once step 2 shows their content is
+  either stale or already captured. Git history is the backup — **do not create a backup directory**.
+- Keep non-governance project docs (`docs/plans/`, `docs/specs/`, `docs/BACKLOG.md`, `docs/HISTORY.md`,
+  design notes) exactly where they are.
 
-Pull the valid facts you found in step 0 into the new template's slots:
+## 5. Migrate what is still true, then clean the template
 
-- `AGENTS.md` → "Where things live": set the real source path(s). Fill in the `## Build` command.
-- `scripts/check_docs.sh` → set `DOC_GATE_TRIGGER_DIRS` to **this repo's** real source dirs. The gate
-  is useless if it still points at the template's dirs.
-- `scripts/check_file_size.sh` → optionally set `MAX_LINES_PER_FILE` to this repo's line cap.
-- `docs/REPO_STATE.md` → replace the skeleton with the current state (derive from the repo + the
-  stale docs' still-valid parts).
-- `docs/LESSONS.md` → add the first real entry capturing what was stale and why it was replaced.
-- Fill every other `[PLACEHOLDER]` — run `scripts/list-placeholders.py` for the complete
-  `file:line` list; **derive values from the repo, don't invent them.**
+Run `python3 scripts/list-placeholders.py` and fill each hit from the step-2 inventory and the repo
+itself (source dirs via `git ls-files | cut -d/ -f1 | sort | uniq -c`, build command from
+`pyproject.toml` / `package.json` / `Makefile`). Fold the old docs' still-valid sections into
+`docs/REPO_STATE.md` (conventions, toolchain, milestones, open decisions) rather than losing them.
 
-## 4. Delete the template-meta
+Set `DOC_GATE_TRIGGER_DIRS` in `scripts/check_docs.sh` to the repo's real source dirs. Leave
+`MAX_LINES_PER_FILE` at `400`; list any existing files above it in `docs/REPO_STATE.md` as known
+exceptions — do not raise the cap to make them pass.
 
-Delete the template's setup meta — it is guidance, not project content, and it still contains the
-literal word `[PLACEHOLDER]`: the top notice blockquote in `AGENTS.md`, the "Before first use"
-section, the "Setup verification" checklist, the "Template note" blockquotes in `docs/`, and the
-format scaffold at the bottom of `docs/LESSONS.md`.
+Delete the template-meta (top notice blockquote in `AGENTS.md`, "Before first use", "Setup
+verification", the "Template note" blockquotes, and the `docs/LESSONS.md` scaffold), then add a first
+real `docs/LESSONS.md` entry describing what was superseded and why.
 
-## 5. Install the hook
+## 6. Install the hook and verify for real
 
 ```bash
 git config core.hooksPath .githooks
 chmod +x .githooks/pre-commit
-```
-
-## 6. Verify
-
-```bash
 bash -n scripts/check_docs.sh && bash -n scripts/check_file_size.sh && bash -n .githooks/pre-commit
 python3 -m py_compile scripts/check-docs.py scripts/list-placeholders.py
-
-# size gate: a 401-line source file is blocked, a 400-line one passes
-mkdir -p _adopt_check/src
-seq 1 401 > _adopt_check/src/over.py
-seq 1 400 > _adopt_check/src/ok.py
-printf '%s\n' _adopt_check/src/over.py | FILE_SIZE_TRIGGER_DIRS="_adopt_check/src" MAX_LINES_PER_FILE=400 bash scripts/check_file_size.sh; echo "exit=$? (expect 1)"
-printf '%s\n' _adopt_check/src/ok.py  | FILE_SIZE_TRIGGER_DIRS="_adopt_check/src" MAX_LINES_PER_FILE=400 bash scripts/check_file_size.sh; echo "exit=$? (expect 0)"
-rm -rf _adopt_check
+python3 scripts/list-placeholders.py; echo "expect: nothing, exit 0"
+python3 scripts/check-docs.py; echo "expect: PASS, exit 0"
+git diff --name-only | bash scripts/check_docs.sh; echo "expect: PASS (governance docs are in the set)"
 ```
 
-Then confirm: `scripts/list-placeholders.py` prints nothing (exit 0); `DOC_GATE_TRIGGER_DIRS` matches
-the repo's source layout; the hook fires on a code-only commit.
+Do **not** edit `scripts/check-docs.py` to make the gate pass — it already ignores bolded labels
+ending in `:` (`**Problem:**`, `**Fix:**`), which is the usual false positive on migrated
+`docs/LESSONS.md` entries. A reported violation means two docs really restate a fact: fix the docs.
 
 ## 7. Report
 
-Tell the user: what was installed; the stale docs you superseded and what you did with each (replaced /
-pointed to `AGENTS.md` / kept and where); the repo facts you migrated (source path, build command,
-`DOC_GATE_TRIGGER_DIRS`, `MAX_LINES_PER_FILE`); **what you discarded** from the stale docs (so nothing
-important is silently lost); and the gate test output. Flag anything you couldn't determine and ask.
-
----
-
-**Stop copying here.**
+State: what was installed; each old doc and what you did with it (replaced / pointed to `AGENTS.md` /
+deleted / kept); the repo facts you migrated (source path, build command, `DOC_GATE_TRIGGER_DIRS`);
+**what you discarded** from the old docs (so nothing important is silently lost); and the observed
+gate output. Leave the changes uncommitted for review unless the user asked you to commit.

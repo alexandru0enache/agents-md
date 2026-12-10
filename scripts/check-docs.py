@@ -38,9 +38,7 @@ STOP_WORDS = {
     "their", "them", "than", "been", "having", "upon", "which", "whose", "here",
 }
 
-# Structural labels that introduce a fact but are not facts themselves — e.g. the Category/Fix/
-# Verify sub-bullets in docs/LESSONS.md entries. Two entries sharing a label must not read as two
-# owners of the same fact, so these labels are skipped.
+# A bolded span ending in ':' is a label that introduces a fact, not the fact itself.
 STRUCTURAL_LABELS = {"category", "fix", "verify", "fix/lesson"}
 
 
@@ -49,6 +47,12 @@ def normalize(text: str) -> str:
     text = text.lower()
     text = re.sub(r"[^a-z0-9]+", " ", text)
     return " ".join(t for t in text.split() if t not in STOP_WORDS and len(t) > 1)
+
+
+def is_structural_label(bolded: str) -> bool:
+    """True for a bolded label that introduces a fact (e.g. '**Fix:**'), not a fact itself."""
+    b = bolded.strip()
+    return b.endswith(":") or b.lower().rstrip(":") in STRUCTURAL_LABELS
 
 
 def extract_facts(text: str) -> list[tuple[int, str]]:
@@ -62,7 +66,7 @@ def extract_facts(text: str) -> list[tuple[int, str]]:
         if not m:
             continue
         t = m.group(1).strip()
-        if t.lower().rstrip(":") in STRUCTURAL_LABELS:  # skip entry-label sub-bullets (not facts)
+        if is_structural_label(t):
             continue
         if "<" in t or ">" in t:          # skip lines with stray angle brackets / old markers
             continue
