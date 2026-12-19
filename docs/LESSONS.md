@@ -32,6 +32,11 @@ gotcha to a hard rule in `AGENTS.md`.
   - **Fix:** Also generalised the fact-ownership gate: any bolded span ending in `:` is a structural label, not a fact. Migrating content-indexer hit the old gap (a `**Problem:**` sub-bullet repeated across LESSONS entries read as one fact with two owners), and the adopter's workaround was to patch the gate instead of the docs — exactly the failure the gate exists to prevent. `tests/test_check_docs.py` locks both behaviours in (a restated fact still fails; repeated labels pass).
   - **Verify:** `python3 -m unittest discover -s tests` → 3 passed; `check-docs.py` PASS on the template docs; `build-bootstrap.py --check` OK; BOOTSTRAP.md embeds all 21 files with fences longer than any fence in their content.
 
+- **[2026-12-19] Plans embed the governing skill/rule at each step, not rely on recall** — an executor starting cold forgets which hard rules and `.skills/` files apply to a step, so the plan itself has to carry them. Added Part 1 item 11 to `.skills/planning.md` (quote the governing rule/skill inline in every step where it applies, not just a link), a Part 3 rejection criterion for omitting one, and named the requirement in the `AGENTS.md` "Plan before you build" hard rule; regenerated `BOOTSTRAP.md`.
+  - **Category:** process
+  - **Fix:** The plan contract (`.skills/planning.md`) owns the detail; `AGENTS.md` and `.skills/README.md` point to it without restating it.
+  - **Verify:** `python3 scripts/build-bootstrap.py --check` OK; `python3 scripts/check-docs.py` PASS; `python3 -m unittest discover -s tests` passed.
+
 - **[YYYY-MM-DD] [title]** — [the problem, the discovery, and the resolution].
   - **Category:** [toolchain | API | behavior | geometry | process]
   - **Fix:** [what actually worked]

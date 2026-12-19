@@ -111,7 +111,7 @@ enforces is one of the Hard rules below.
 - **One source of truth.** Every measured or rendered value comes from a single SOT; every data path falls back to a placeholder when a dependency is absent.
 - **Preserve context.** Capture current state, open decisions, and next steps in a durable doc before a session ends or context is lost; restore and verify before acting on a resumed session. Read `.skills/preserve-context.md`.
 - **One owner per fact.** Every fact has exactly one owning doc (`docs/REPO_STATE.md` for current state, `docs/LESSONS.md` for gotchas); others link, don't restate.
-- **Plan before you build.** Non-trivial work gets a brief (problem, scope, risk, acceptance criteria, verification plan) that survives the review checklist before a line of code. Read `.skills/planning.md`.
+- **Plan before you build.** Non-trivial work gets a brief (problem, scope, risk, acceptance criteria, verification plan, and the governing skill/rule quoted at each step where it applies) that survives the review checklist before a line of code. Read `.skills/planning.md`.
 - **Root cause before fix.** Investigate before patching; after 3 failed fixes, STOP and question the architecture, don't patch again. Read `.skills/systematic-debugging.md`.
 - **TDD for core logic.** Red → green → refactor; a green run of one test is not a green suite — run the whole project suite. Read `.skills/test-driven-development.md`.
 - **No monoliths.** No source file exceeds `MAX_LINES_PER_FILE` (default 400) lines — enforced by `scripts/check_file_size.sh`. Split before it grows.
@@ -285,7 +285,7 @@ verification before claiming done, systematic debugging, TDD, design-before-code
 - `systematic-debugging.md` — root cause before fix; 3 failed fixes → question the architecture.
 - `test-driven-development.md` — red → green → refactor; verify against the whole suite.
 - `brainstorming.md` — design before code; surface options for material trade-offs.
-- `planning.md` — brief before build (problem, scope, risk, acceptance, verification); the review checklist that rejects weak plans.
+- `planning.md` — brief before build (problem, scope, risk, acceptance, verification); the review checklist that rejects weak plans; embeds the governing skill/rule inline at each step where it applies.
 - `review-before-landing.md` — adversarial review for production-breaking bugs and blast radius.
 - `preserve-context.md` — capture state before a session ends; restore and verify before acting.
 - `destructive-command-guardrails.md` — pause and confirm reversibility before `rm -rf`, force-push, `DROP TABLE`, or anything touching prod.
@@ -456,6 +456,10 @@ Fill this in before writing code. Keep it short; push detail into the linked doc
 8. **Assumptions & constraints.** Named explicitly. What breaks if one is wrong?
 9. **Rollback / recovery.** For prod-facing changes: how you undo it, and proof it works.
 10. **The diff.** The smallest coherent change that satisfies the criteria. One focus per plan.
+11. **Governing docs, inline where they apply.** For every step the plan prescribes, the planner (LLM or
+    person) quotes the skill or hard rule that governs it (`AGENTS.md`, `.skills/<name>.md`) directly in
+    that step — the rule itself, not only a link — so the executor sees it at the point of action instead
+    of having to remember it. A relevant skill or rule left out makes the plan weak.
 
 ## Part 1b — State the riskiest slice
 For the part that carries the logic — money, prices, scores, permissions, a state machine, a parser,
@@ -491,6 +495,8 @@ Reject and send it back if ANY of these are true:
 - Blast radius is asserted, not analyzed.
 - Acceptance criteria aren't testable (no pass/fail condition).
 - The verification plan is written after the code, or "I think it works" stands in for evidence.
+- A step's governing skill or hard rule is missing where it applies — the executor would have to
+  remember it.
 - Risk is unclassified, or ceremony doesn't match the blast radius.
 - Assumptions are unstated, or their failure mode isn't considered.
 - Prod changes have no verified rollback.
@@ -817,6 +823,11 @@ gotcha to a hard rule in `AGENTS.md`.
   - **Category:** process
   - **Fix:** Also generalised the fact-ownership gate: any bolded span ending in `:` is a structural label, not a fact. Migrating content-indexer hit the old gap (a `**Problem:**` sub-bullet repeated across LESSONS entries read as one fact with two owners), and the adopter's workaround was to patch the gate instead of the docs — exactly the failure the gate exists to prevent. `tests/test_check_docs.py` locks both behaviours in (a restated fact still fails; repeated labels pass).
   - **Verify:** `python3 -m unittest discover -s tests` → 3 passed; `check-docs.py` PASS on the template docs; `build-bootstrap.py --check` OK; BOOTSTRAP.md embeds all 21 files with fences longer than any fence in their content.
+
+- **[2026-12-19] Plans embed the governing skill/rule at each step, not rely on recall** — an executor starting cold forgets which hard rules and `.skills/` files apply to a step, so the plan itself has to carry them. Added Part 1 item 11 to `.skills/planning.md` (quote the governing rule/skill inline in every step where it applies, not just a link), a Part 3 rejection criterion for omitting one, and named the requirement in the `AGENTS.md` "Plan before you build" hard rule; regenerated `BOOTSTRAP.md`.
+  - **Category:** process
+  - **Fix:** The plan contract (`.skills/planning.md`) owns the detail; `AGENTS.md` and `.skills/README.md` point to it without restating it.
+  - **Verify:** `python3 scripts/build-bootstrap.py --check` OK; `python3 scripts/check-docs.py` PASS; `python3 -m unittest discover -s tests` passed.
 
 - **[YYYY-MM-DD] [title]** — [the problem, the discovery, and the resolution].
   - **Category:** [toolchain | API | behavior | geometry | process]

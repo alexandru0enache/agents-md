@@ -80,7 +80,7 @@ enforces is one of the Hard rules below.
 - **One source of truth.** Every measured or rendered value comes from a single SOT; every data path falls back to a placeholder when a dependency is absent.
 - **Preserve context.** Capture current state, open decisions, and next steps in a durable doc before a session ends or context is lost; restore and verify before acting on a resumed session. Read `.skills/preserve-context.md`.
 - **One owner per fact.** Every fact has exactly one owning doc (`docs/REPO_STATE.md` for current state, `docs/LESSONS.md` for gotchas); others link, don't restate.
-- **Plan before you build.** Non-trivial work gets a brief (problem, scope, risk, acceptance criteria, verification plan) that survives the review checklist before a line of code. Read `.skills/planning.md`.
+- **Plan before you build.** Non-trivial work gets a brief (problem, scope, risk, acceptance criteria, verification plan, and the governing skill/rule quoted at each step where it applies) that survives the review checklist before a line of code. Read `.skills/planning.md`.
 - **Root cause before fix.** Investigate before patching; after 3 failed fixes, STOP and question the architecture, don't patch again. Read `.skills/systematic-debugging.md`.
 - **TDD for core logic.** Red → green → refactor; a green run of one test is not a green suite — run the whole project suite. Read `.skills/test-driven-development.md`.
 - **No monoliths.** No source file exceeds `MAX_LINES_PER_FILE` (default 400) lines — enforced by `scripts/check_file_size.sh`. Split before it grows.

@@ -38,6 +38,10 @@ Fill this in before writing code. Keep it short; push detail into the linked doc
 8. **Assumptions & constraints.** Named explicitly. What breaks if one is wrong?
 9. **Rollback / recovery.** For prod-facing changes: how you undo it, and proof it works.
 10. **The diff.** The smallest coherent change that satisfies the criteria. One focus per plan.
+11. **Governing docs, inline where they apply.** For every step the plan prescribes, the planner (LLM or
+    person) quotes the skill or hard rule that governs it (`AGENTS.md`, `.skills/<name>.md`) directly in
+    that step — the rule itself, not only a link — so the executor sees it at the point of action instead
+    of having to remember it. A relevant skill or rule left out makes the plan weak.
 
 ## Part 1b — State the riskiest slice
 For the part that carries the logic — money, prices, scores, permissions, a state machine, a parser,
@@ -73,6 +77,8 @@ Reject and send it back if ANY of these are true:
 - Blast radius is asserted, not analyzed.
 - Acceptance criteria aren't testable (no pass/fail condition).
 - The verification plan is written after the code, or "I think it works" stands in for evidence.
+- A step's governing skill or hard rule is missing where it applies — the executor would have to
+  remember it.
 - Risk is unclassified, or ceremony doesn't match the blast radius.
 - Assumptions are unstated, or their failure mode isn't considered.
 - Prod changes have no verified rollback.
