@@ -37,6 +37,11 @@ gotcha to a hard rule in `AGENTS.md`.
   - **Fix:** The plan contract (`.skills/planning.md`) owns the detail; `AGENTS.md` and `.skills/README.md` point to it without restating it.
   - **Verify:** `python3 scripts/build-bootstrap.py --check` OK; `python3 scripts/check-docs.py` PASS; `python3 -m unittest discover -s tests` passed.
 
+- **[2026-12-20] A mid-slice "continue" is not landing acceptance; one branch per slice** — treated an earlier "continue" as approval to land instead of waiting for the slice to be complete. Correct workflow: branch per slice/feature from `main`, finish and review on that branch, merge to `main` once the slice is done, then branch fresh from `main` for the next slice.
+  - **Category:** process
+  - **Fix:** Added constraint 7 to `.skills/review-before-landing.md` and updated the `.skills/README.md` index line; `AGENTS.md` already points at that skill for landing.
+  - **Verify:** `python3 scripts/build-bootstrap.py --check` OK; `python3 scripts/check-docs.py` PASS; `python3 -m unittest discover -s tests` passed.
+
 - **[YYYY-MM-DD] [title]** — [the problem, the discovery, and the resolution].
   - **Category:** [toolchain | API | behavior | geometry | process]
   - **Fix:** [what actually worked]

@@ -286,7 +286,7 @@ verification before claiming done, systematic debugging, TDD, design-before-code
 - `test-driven-development.md` — red → green → refactor; verify against the whole suite.
 - `brainstorming.md` — design before code; surface options for material trade-offs.
 - `planning.md` — brief before build (problem, scope, risk, acceptance, verification); the review checklist that rejects weak plans; embeds the governing skill/rule inline at each step where it applies.
-- `review-before-landing.md` — adversarial review for production-breaking bugs and blast radius.
+- `review-before-landing.md` — adversarial review for production-breaking bugs and blast radius; one branch per slice, land only when the slice is complete.
 - `preserve-context.md` — capture state before a session ends; restore and verify before acting.
 - `destructive-command-guardrails.md` — pause and confirm reversibility before `rm -rf`, force-push, `DROP TABLE`, or anything touching prod.
 ```
@@ -574,6 +574,11 @@ context: `.skills/preserve-context.md`.
    work; the subagent confirms with its own evidence, the builder fixes each finding or records why
    it disagrees, in rounds until the reviewer converges. For safety- or cost-critical work, the
    reviewer must be someone other than the author.
+7. **One branch per slice; land only when the slice is complete.** Cut a branch per slice/feature
+   from `main`, finish and review the work there, and merge to `main` only once the slice is done —
+   then branch fresh from `main` for the next slice. A mid-slice "continue" / "go ahead" means keep
+   working on the branch, not land; never read it as acceptance to merge. If unsure whether a reply
+   accepts landing, ask.
 
 ## What does NOT count as a review
 - "Looks good to me" with no reasoning.
@@ -827,6 +832,11 @@ gotcha to a hard rule in `AGENTS.md`.
 - **[2026-12-19] Plans embed the governing skill/rule at each step, not rely on recall** — an executor starting cold forgets which hard rules and `.skills/` files apply to a step, so the plan itself has to carry them. Added Part 1 item 11 to `.skills/planning.md` (quote the governing rule/skill inline in every step where it applies, not just a link), a Part 3 rejection criterion for omitting one, and named the requirement in the `AGENTS.md` "Plan before you build" hard rule; regenerated `BOOTSTRAP.md`.
   - **Category:** process
   - **Fix:** The plan contract (`.skills/planning.md`) owns the detail; `AGENTS.md` and `.skills/README.md` point to it without restating it.
+  - **Verify:** `python3 scripts/build-bootstrap.py --check` OK; `python3 scripts/check-docs.py` PASS; `python3 -m unittest discover -s tests` passed.
+
+- **[2026-12-20] A mid-slice "continue" is not landing acceptance; one branch per slice** — treated an earlier "continue" as approval to land instead of waiting for the slice to be complete. Correct workflow: branch per slice/feature from `main`, finish and review on that branch, merge to `main` once the slice is done, then branch fresh from `main` for the next slice.
+  - **Category:** process
+  - **Fix:** Added constraint 7 to `.skills/review-before-landing.md` and updated the `.skills/README.md` index line; `AGENTS.md` already points at that skill for landing.
   - **Verify:** `python3 scripts/build-bootstrap.py --check` OK; `python3 scripts/check-docs.py` PASS; `python3 -m unittest discover -s tests` passed.
 
 - **[YYYY-MM-DD] [title]** — [the problem, the discovery, and the resolution].

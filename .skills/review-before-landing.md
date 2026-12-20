@@ -27,6 +27,11 @@ context: `.skills/preserve-context.md`.
    work; the subagent confirms with its own evidence, the builder fixes each finding or records why
    it disagrees, in rounds until the reviewer converges. For safety- or cost-critical work, the
    reviewer must be someone other than the author.
+7. **One branch per slice; land only when the slice is complete.** Cut a branch per slice/feature
+   from `main`, finish and review the work there, and merge to `main` only once the slice is done —
+   then branch fresh from `main` for the next slice. A mid-slice "continue" / "go ahead" means keep
+   working on the branch, not land; never read it as acceptance to merge. If unsure whether a reply
+   accepts landing, ask.
 
 ## What does NOT count as a review
 - "Looks good to me" with no reasoning.
