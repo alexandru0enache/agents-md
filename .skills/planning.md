@@ -24,6 +24,18 @@ A weak plan is the cheapest way to write wrong code fast. Two traditions set the
 
 A plan that survives both is bulletproof.
 
+## Part 0 — No self-started slices
+A slice (feature/change) starts only when the owner picks it or explicitly approves a proposed
+slate. "Continue" / "go ahead" means continue the current approved plan or finish the current
+landing — it never authorizes selecting a new feature. If unsure which slice is next, ask; do not
+self-start one.
+
+Before code, the full brief lives at `docs/plans/<slice>/00_brief.md`, passes the planning gate
+(`python3 scripts/check_plan_brief.py docs/plans/<slice>/00_brief.md`), and carries an explicit
+approval line — `Owner plan approval: <date/name>` or `Delegated reviewer plan approval:
+<date/name>` — from the owner or a delegated independent plan reviewer. A brief without that line
+is not approved.
+
 ## Part 1 — Write the plan (the brief)
 Fill this in before writing code. Keep it short; push detail into the linked docs.
 
@@ -42,6 +54,14 @@ Fill this in before writing code. Keep it short; push detail into the linked doc
     person) quotes the skill or hard rule that governs it (`AGENTS.md`, `.skills/<name>.md`) directly in
     that step — the rule itself, not only a link — so the executor sees it at the point of action instead
     of having to remember it. A relevant skill or rule left out makes the plan weak.
+12. **Approval line.** End the brief with `Owner plan approval: <date/name>` (or
+    `Delegated reviewer plan approval: <date/name>` when the owner delegated plan review). The plan
+    gate rejects a brief without it; a placeholder value does not count.
+
+The gate (`scripts/check_plan_brief.py`) mechanically checks that every required section is present
+and non-empty, the risk level is `L0`–`L4`, acceptance criteria state pass/fail, the verification
+plan contains an exact command, governing docs are referenced inline, and the approval line is
+explicit. It checks structure, not quality — Part 3 is still the judgment pass.
 
 ## Part 1b — State the riskiest slice
 For the part that carries the logic — money, prices, scores, permissions, a state machine, a parser,
@@ -70,8 +90,15 @@ See `.skills/must-not-break.md`.
 Unclassifiable or unsure → escalate to the higher level. "Everything is L1" is a red flag.
 
 ## Part 3 — Review the plan (reject weak plans)
+Even for small slices, run one adversarial pass over the brief before implementation — the owner or
+a subagent. Only after it clears: TDD → diff review → owner landing gate.
+
 Reject and send it back if ANY of these are true:
 
+- The slice was self-started — the owner never picked it or approved a proposed slate.
+- The brief is missing a required section, or has no explicit owner/delegated-reviewer approval line
+  (or the approval is a placeholder).
+- The parameter/edge matrix isn't enumerated where the slice has one.
 - The problem is a symptom or can't be stated in one clear sentence.
 - Non-goals are missing or the scope is open-ended.
 - Blast radius is asserted, not analyzed.

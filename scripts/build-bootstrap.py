@@ -36,6 +36,7 @@ FILES = [
     "scripts/check_docs.sh",
     "scripts/check-docs.py",
     "scripts/check_file_size.sh",
+    "scripts/check_plan_brief.py",
     "scripts/list-placeholders.py",
     ".githooks/pre-commit",
     ".github/workflows/docs-check.yml",

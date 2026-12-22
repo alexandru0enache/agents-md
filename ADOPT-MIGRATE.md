@@ -48,7 +48,7 @@ step 6.
 Copy into the target repo root (dotted names explicitly — `cp -a` / `rsync -a` skips nothing):
 
 - `AGENTS.md`, `.agents/extensions.yml`, `.skills/` (whole folder), `adr/TEMPLATE.md`, `docs/` (whole folder)
-- `scripts/check_docs.sh`, `scripts/check-docs.py`, `scripts/check_file_size.sh`, `scripts/list-placeholders.py`
+- `scripts/check_docs.sh`, `scripts/check-docs.py`, `scripts/check_file_size.sh`, `scripts/check_plan_brief.py`, `scripts/list-placeholders.py`
 - `.githooks/pre-commit`, `.github/workflows/docs-check.yml`
 - `README.md` — only if the target has none
 
@@ -84,7 +84,7 @@ real `docs/LESSONS.md` entry describing what was superseded and why.
 git config core.hooksPath .githooks
 chmod +x .githooks/pre-commit
 bash -n scripts/check_docs.sh && bash -n scripts/check_file_size.sh && bash -n .githooks/pre-commit
-python3 -m py_compile scripts/check-docs.py scripts/list-placeholders.py
+python3 -m py_compile scripts/check-docs.py scripts/check_plan_brief.py scripts/list-placeholders.py
 python3 scripts/list-placeholders.py; echo "expect: nothing, exit 0"
 python3 scripts/check-docs.py; echo "expect: PASS, exit 0"
 git diff --name-only | bash scripts/check_docs.sh; echo "expect: PASS (governance docs are in the set)"

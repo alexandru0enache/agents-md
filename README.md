@@ -8,16 +8,17 @@ A repo-agnostic **AGENTS.md governance system** collapsed to a single source of 
 - **`.skills/`** — behavior skills (plain Markdown, read-before-act, portable across harnesses).
 - **`adr/`** — Architecture Decision Records for hard-to-reverse choices (language, tooling, architecture): decide early at repo start, record the why, and gate any new language/framework behind one.
 - **`scripts/check_docs.sh`** + **`scripts/check-docs.py`** + **`scripts/check_file_size.sh`** +
-  **`.githooks/pre-commit`** + **`.github/workflows/docs-check.yml`** — the gate (pre-commit + CI backstop).
+  **`scripts/check_plan_brief.py`** + **`.githooks/pre-commit`** + **`.github/workflows/docs-check.yml`** — the gates (pre-commit + CI backstop).
 - **`scripts/list-placeholders.py`** — setup tool: lists every unfilled `[PLACEHOLDER]` with
   `file:line` so adopting a repo can fill them deterministically (re-run until it prints nothing).
 - **`eval/`** — empirical check that the docs actually change agent behavior (promptfoo A/B: with
   vs. without the rules). A dev/meta tool for this template, not part of the copied system — adapt
   it in a target repo to test that repo's own governance.
 
-Three gates, all enforced: a code change must also update a governance doc (`check_docs.sh`), no
-fact may be restated in more than one governance doc (`check-docs.py`), and no source file may
-exceed a line cap (`check_file_size.sh`). It keeps docs and code tidy **by enforcement, not by
+Four gates, all enforced: a code change must also update a governance doc (`check_docs.sh`), no
+fact may be restated in more than one governance doc (`check-docs.py`), no source file may
+exceed a line cap (`check_file_size.sh`), and a source change on a feature branch needs an
+owner-approved slice brief (`check_plan_brief.py`). It keeps docs and code tidy **by enforcement, not by
 memory**: the hook blocks the commit when a rule is broken, so the agent doesn't have to remember.
 
 > This repo is a **generic template**. The mechanism is reusable; the values are placeholders

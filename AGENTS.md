@@ -13,7 +13,7 @@ This constitution supersedes all other practices when they conflict. It is versi
 deliberately — see "Amendments" below. Binding law lives here, not duplicated elsewhere; runtime
 "how to work here" guidance lives in `docs/REPO_STATE.md`.
 
-**Version** · v1 · **Ratified** · `[RATIFIED_DATE]` · **Last amended** · `[TODAY]`
+**Version** · v2 · **Ratified** · `[RATIFIED_DATE]` · **Last amended** · `[TODAY]`
 
 ## Amendments
 
@@ -54,8 +54,9 @@ ahead and don't stop early.
 
 1. **Before a plan → clarify.** If scope is wider than described, contradicts a rule, or is
    ambiguous, ask before planning. (`.skills/brainstorming.md`)
-2. **Before build → plan.** Non-trivial work gets a brief that survives the review checklist;
-   weak plans are rejected. (`.skills/planning.md`)
+2. **Before build → plan.** Non-trivial work gets an owner-approved brief that survives the review
+   checklist and the plan gate (`scripts/check_plan_brief.py`); weak plans are rejected.
+   (`.skills/planning.md`)
 3. **Before implement → TDD.** Red → green → refactor; verify against the whole suite. (`.skills/test-driven-development.md`)
 4. **After implement → converge.** Verify with fresh, observed output before claiming done. (`.skills/verification-before-completion.md`)
 5. **Before landing → review.** Adversarial review for production-breaking bugs and blast radius. (`.skills/review-before-landing.md`)
@@ -80,6 +81,12 @@ enforces is one of the Hard rules below.
 - **One source of truth.** Every measured or rendered value comes from a single SOT; every data path falls back to a placeholder when a dependency is absent.
 - **Preserve context.** Capture current state, open decisions, and next steps in a durable doc before a session ends or context is lost; restore and verify before acting on a resumed session. Read `.skills/preserve-context.md`.
 - **One owner per fact.** Every fact has exactly one owning doc (`docs/REPO_STATE.md` for current state, `docs/LESSONS.md` for gotchas); others link, don't restate.
+- **No self-started slices.** A new slice starts only when the owner picks it or explicitly approves
+  a proposed slate; "continue" means continue the current approved plan or finish the current
+  landing — it never authorizes selecting a new feature. Before code, write the full brief at
+  `docs/plans/<slice>/00_brief.md` with an explicit `Owner plan approval: <date/name>` line (or a
+  delegated reviewer's), and pass the plan gate (`scripts/check_plan_brief.py`). Read
+  `.skills/planning.md`.
 - **Plan before you build.** Non-trivial work gets a brief (problem, scope, risk, acceptance criteria, verification plan, and the governing skill/rule quoted at each step where it applies) that survives the review checklist before a line of code. Read `.skills/planning.md`.
 - **Root cause before fix.** Investigate before patching; after 3 failed fixes, STOP and question the architecture, don't patch again. Read `.skills/systematic-debugging.md`.
 - **TDD for core logic.** Red → green → refactor; a green run of one test is not a green suite — run the whole project suite. Read `.skills/test-driven-development.md`.
@@ -114,7 +121,7 @@ enforces is one of the Hard rules below.
 If you change tracked source, you **must** update `docs/REPO_STATE.md` (state) and
 `docs/LESSONS.md` (gotcha, if any). A new standing rule goes into the Hard rules above.
 
-Three gates run in the pre-commit hook (and all run in CI):
+Four gates run in the pre-commit hook (and all run in CI):
 
 - **Governance-doc gate** (`scripts/check_docs.sh`): a commit that changes tracked source without
   also changing a governance doc is **blocked** — **if it blocks you, you did it right; re-stage
@@ -123,6 +130,9 @@ Three gates run in the pre-commit hook (and all run in CI):
   governance doc is **blocked** — one owner per fact.
 - **No-monolith gate** (`scripts/check_file_size.sh`): a file over `MAX_LINES_PER_FILE` lines is
   **blocked** — no spaghetti monoliths.
+- **Plan-brief gate** (`scripts/check_plan_brief.py`): a tracked-source change on a feature branch
+  without a valid, owner-approved brief (`docs/plans/<slice>/00_brief.md`) added/changed on that
+  branch is **blocked** — thin self-approved plans don't pass.
 - **Stale-coverage backstop.** A fact or property whose covered code changed but was not re-verified
   is stale — coverage is machine-checked, not remembered. Register these checks as
   `after_commit`/`after_push` event-gates in `.agents/extensions.yml` where drift is expensive.
@@ -135,7 +145,7 @@ where the rule was forgotten. The gate is the discipline; this file reminds you 
 
 ### Event-anchored gates + project hooks
 
-The three gates above fire on the `commit` event. Projects register their own `before_*`/`after_*`
+The four gates above fire on the `commit` event. Projects register their own `before_*`/`after_*`
 gates in `.agents/extensions.yml` (pre-populated with **zero hooks**). Register a hook only where
 drift is expensive — prod, security, data — because a hook is *enforcement* that runs whether or
 not anyone read this file. Generic governance stays in AGENTS.md; the registry is for
@@ -157,8 +167,9 @@ project-specific, event-scoped locks.
 - Source: `[source path, e.g. src/ or my-app/src]`
 - Truth + gotchas: `docs/REPO_STATE.md`, `docs/LESSONS.md`
 - Skills (read-before-act): `.skills/`
+- Slice plans (approved brief required before code): `docs/plans/<slice>/00_brief.md`
 - Hard-to-reverse decisions (ADRs): `adr/`
-- Gates: `scripts/check_docs.sh`, `scripts/check-docs.py`, `scripts/check_file_size.sh`, `.githooks/pre-commit`, `.github/workflows/docs-check.yml`
+- Gates: `scripts/check_docs.sh`, `scripts/check-docs.py`, `scripts/check_file_size.sh`, `scripts/check_plan_brief.py`, `.githooks/pre-commit`, `.github/workflows/docs-check.yml`
 - Project event-gates (opt-in): `.agents/extensions.yml`
 
 ## Build

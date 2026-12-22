@@ -44,7 +44,7 @@ This constitution supersedes all other practices when they conflict. It is versi
 deliberately — see "Amendments" below. Binding law lives here, not duplicated elsewhere; runtime
 "how to work here" guidance lives in `docs/REPO_STATE.md`.
 
-**Version** · v1 · **Ratified** · `[RATIFIED_DATE]` · **Last amended** · `[TODAY]`
+**Version** · v2 · **Ratified** · `[RATIFIED_DATE]` · **Last amended** · `[TODAY]`
 
 ## Amendments
 
@@ -85,8 +85,9 @@ ahead and don't stop early.
 
 1. **Before a plan → clarify.** If scope is wider than described, contradicts a rule, or is
    ambiguous, ask before planning. (`.skills/brainstorming.md`)
-2. **Before build → plan.** Non-trivial work gets a brief that survives the review checklist;
-   weak plans are rejected. (`.skills/planning.md`)
+2. **Before build → plan.** Non-trivial work gets an owner-approved brief that survives the review
+   checklist and the plan gate (`scripts/check_plan_brief.py`); weak plans are rejected.
+   (`.skills/planning.md`)
 3. **Before implement → TDD.** Red → green → refactor; verify against the whole suite. (`.skills/test-driven-development.md`)
 4. **After implement → converge.** Verify with fresh, observed output before claiming done. (`.skills/verification-before-completion.md`)
 5. **Before landing → review.** Adversarial review for production-breaking bugs and blast radius. (`.skills/review-before-landing.md`)
@@ -111,6 +112,12 @@ enforces is one of the Hard rules below.
 - **One source of truth.** Every measured or rendered value comes from a single SOT; every data path falls back to a placeholder when a dependency is absent.
 - **Preserve context.** Capture current state, open decisions, and next steps in a durable doc before a session ends or context is lost; restore and verify before acting on a resumed session. Read `.skills/preserve-context.md`.
 - **One owner per fact.** Every fact has exactly one owning doc (`docs/REPO_STATE.md` for current state, `docs/LESSONS.md` for gotchas); others link, don't restate.
+- **No self-started slices.** A new slice starts only when the owner picks it or explicitly approves
+  a proposed slate; "continue" means continue the current approved plan or finish the current
+  landing — it never authorizes selecting a new feature. Before code, write the full brief at
+  `docs/plans/<slice>/00_brief.md` with an explicit `Owner plan approval: <date/name>` line (or a
+  delegated reviewer's), and pass the plan gate (`scripts/check_plan_brief.py`). Read
+  `.skills/planning.md`.
 - **Plan before you build.** Non-trivial work gets a brief (problem, scope, risk, acceptance criteria, verification plan, and the governing skill/rule quoted at each step where it applies) that survives the review checklist before a line of code. Read `.skills/planning.md`.
 - **Root cause before fix.** Investigate before patching; after 3 failed fixes, STOP and question the architecture, don't patch again. Read `.skills/systematic-debugging.md`.
 - **TDD for core logic.** Red → green → refactor; a green run of one test is not a green suite — run the whole project suite. Read `.skills/test-driven-development.md`.
@@ -145,7 +152,7 @@ enforces is one of the Hard rules below.
 If you change tracked source, you **must** update `docs/REPO_STATE.md` (state) and
 `docs/LESSONS.md` (gotcha, if any). A new standing rule goes into the Hard rules above.
 
-Three gates run in the pre-commit hook (and all run in CI):
+Four gates run in the pre-commit hook (and all run in CI):
 
 - **Governance-doc gate** (`scripts/check_docs.sh`): a commit that changes tracked source without
   also changing a governance doc is **blocked** — **if it blocks you, you did it right; re-stage
@@ -154,6 +161,9 @@ Three gates run in the pre-commit hook (and all run in CI):
   governance doc is **blocked** — one owner per fact.
 - **No-monolith gate** (`scripts/check_file_size.sh`): a file over `MAX_LINES_PER_FILE` lines is
   **blocked** — no spaghetti monoliths.
+- **Plan-brief gate** (`scripts/check_plan_brief.py`): a tracked-source change on a feature branch
+  without a valid, owner-approved brief (`docs/plans/<slice>/00_brief.md`) added/changed on that
+  branch is **blocked** — thin self-approved plans don't pass.
 - **Stale-coverage backstop.** A fact or property whose covered code changed but was not re-verified
   is stale — coverage is machine-checked, not remembered. Register these checks as
   `after_commit`/`after_push` event-gates in `.agents/extensions.yml` where drift is expensive.
@@ -166,7 +176,7 @@ where the rule was forgotten. The gate is the discipline; this file reminds you 
 
 ### Event-anchored gates + project hooks
 
-The three gates above fire on the `commit` event. Projects register their own `before_*`/`after_*`
+The four gates above fire on the `commit` event. Projects register their own `before_*`/`after_*`
 gates in `.agents/extensions.yml` (pre-populated with **zero hooks**). Register a hook only where
 drift is expensive — prod, security, data — because a hook is *enforcement* that runs whether or
 not anyone read this file. Generic governance stays in AGENTS.md; the registry is for
@@ -188,8 +198,9 @@ project-specific, event-scoped locks.
 - Source: `[source path, e.g. src/ or my-app/src]`
 - Truth + gotchas: `docs/REPO_STATE.md`, `docs/LESSONS.md`
 - Skills (read-before-act): `.skills/`
+- Slice plans (approved brief required before code): `docs/plans/<slice>/00_brief.md`
 - Hard-to-reverse decisions (ADRs): `adr/`
-- Gates: `scripts/check_docs.sh`, `scripts/check-docs.py`, `scripts/check_file_size.sh`, `.githooks/pre-commit`, `.github/workflows/docs-check.yml`
+- Gates: `scripts/check_docs.sh`, `scripts/check-docs.py`, `scripts/check_file_size.sh`, `scripts/check_plan_brief.py`, `.githooks/pre-commit`, `.github/workflows/docs-check.yml`
 - Project event-gates (opt-in): `.agents/extensions.yml`
 
 ## Build
@@ -285,7 +296,7 @@ verification before claiming done, systematic debugging, TDD, design-before-code
 - `systematic-debugging.md` — root cause before fix; 3 failed fixes → question the architecture.
 - `test-driven-development.md` — red → green → refactor; verify against the whole suite.
 - `brainstorming.md` — design before code; surface options for material trade-offs.
-- `planning.md` — brief before build (problem, scope, risk, acceptance, verification); the review checklist that rejects weak plans; embeds the governing skill/rule inline at each step where it applies.
+- `planning.md` — no self-started slices; owner-approved brief (problem, scope, risk, acceptance, verification, governing rules inline) before build; the review checklist that rejects weak plans.
 - `review-before-landing.md` — adversarial review for production-breaking bugs and blast radius; one branch per slice, land only when the slice is complete.
 - `preserve-context.md` — capture state before a session ends; restore and verify before acting.
 - `destructive-command-guardrails.md` — pause and confirm reversibility before `rm -rf`, force-push, `DROP TABLE`, or anything touching prod.
@@ -442,6 +453,18 @@ A weak plan is the cheapest way to write wrong code fast. Two traditions set the
 
 A plan that survives both is bulletproof.
 
+## Part 0 — No self-started slices
+A slice (feature/change) starts only when the owner picks it or explicitly approves a proposed
+slate. "Continue" / "go ahead" means continue the current approved plan or finish the current
+landing — it never authorizes selecting a new feature. If unsure which slice is next, ask; do not
+self-start one.
+
+Before code, the full brief lives at `docs/plans/<slice>/00_brief.md`, passes the planning gate
+(`python3 scripts/check_plan_brief.py docs/plans/<slice>/00_brief.md`), and carries an explicit
+approval line — `Owner plan approval: <date/name>` or `Delegated reviewer plan approval:
+<date/name>` — from the owner or a delegated independent plan reviewer. A brief without that line
+is not approved.
+
 ## Part 1 — Write the plan (the brief)
 Fill this in before writing code. Keep it short; push detail into the linked docs.
 
@@ -460,6 +483,14 @@ Fill this in before writing code. Keep it short; push detail into the linked doc
     person) quotes the skill or hard rule that governs it (`AGENTS.md`, `.skills/<name>.md`) directly in
     that step — the rule itself, not only a link — so the executor sees it at the point of action instead
     of having to remember it. A relevant skill or rule left out makes the plan weak.
+12. **Approval line.** End the brief with `Owner plan approval: <date/name>` (or
+    `Delegated reviewer plan approval: <date/name>` when the owner delegated plan review). The plan
+    gate rejects a brief without it; a placeholder value does not count.
+
+The gate (`scripts/check_plan_brief.py`) mechanically checks that every required section is present
+and non-empty, the risk level is `L0`–`L4`, acceptance criteria state pass/fail, the verification
+plan contains an exact command, governing docs are referenced inline, and the approval line is
+explicit. It checks structure, not quality — Part 3 is still the judgment pass.
 
 ## Part 1b — State the riskiest slice
 For the part that carries the logic — money, prices, scores, permissions, a state machine, a parser,
@@ -488,8 +519,15 @@ See `.skills/must-not-break.md`.
 Unclassifiable or unsure → escalate to the higher level. "Everything is L1" is a red flag.
 
 ## Part 3 — Review the plan (reject weak plans)
+Even for small slices, run one adversarial pass over the brief before implementation — the owner or
+a subagent. Only after it clears: TDD → diff review → owner landing gate.
+
 Reject and send it back if ANY of these are true:
 
+- The slice was self-started — the owner never picked it or approved a proposed slate.
+- The brief is missing a required section, or has no explicit owner/delegated-reviewer approval line
+  (or the approval is a placeholder).
+- The parameter/edge matrix isn't enumerated where the slice has one.
 - The problem is a symptom or can't be stated in one clear sentence.
 - Non-goals are missing or the scope is open-ended.
 - Blast radius is asserted, not analyzed.
@@ -838,6 +876,11 @@ gotcha to a hard rule in `AGENTS.md`.
   - **Category:** process
   - **Fix:** Added constraint 7 to `.skills/review-before-landing.md` and updated the `.skills/README.md` index line; `AGENTS.md` already points at that skill for landing.
   - **Verify:** `python3 scripts/build-bootstrap.py --check` OK; `python3 scripts/check-docs.py` PASS; `python3 -m unittest discover -s tests` passed.
+
+- **[2026-12-22] Self-started slices and thin self-approved briefs are blocked by structure, not reminders** — a bare "continue" was read as permission to pick a new slice, and a thin self-approved plan brief passed as a plan. Fixed in three layers: (1) `AGENTS.md` Hard rule "No self-started slices" (owner picks or approves the slate; "continue" only continues the current approved plan/landing; brief + explicit approval line before code), version bumped to v2; (2) new `scripts/check_plan_brief.py` gate checking every slice brief at `docs/plans/<slice>/00_brief.md` for the full contract (problem, approach+why, scope/non-goals, blast radius, L0-L4 risk, riskiest-slice six properties, pass/fail acceptance, verification commands, rollback, diff, inline governing docs, explicit `Owner plan approval:` line) wired into `.githooks/pre-commit` and `.github/workflows/docs-check.yml` for tracked-source changes on feature branches; (3) `.skills/planning.md` Part 0 + Part 3 require an owner-approved brief and one independent adversarial plan review before build.
+  - **Category:** process
+  - **Fix:** `tests/test_check_plan_brief.py` seeds a deliberately weak brief and proves the gate goes red, a complete approved brief passes, and main/non-source changes skip the gate. `ADOPT.md`, `ADOPT-MIGRATE.md`, `README.md`, `.skills/README.md`, and `BOOTSTRAP.md` updated to include the fourth gate.
+  - **Verify:** `python3 -m unittest discover -s tests -v` (11 passed); `python3 scripts/check-docs.py` PASS; `python3 scripts/build-bootstrap.py --check` OK.
 
 - **[YYYY-MM-DD] [title]** — [the problem, the discovery, and the resolution].
   - **Category:** [toolchain | API | behavior | geometry | process]
@@ -1195,6 +1238,313 @@ echo "check_file_size: PASS - $total files checked, none over $MAX_LINES_PER_FIL
 exit 0
 ```
 
+### `scripts/check_plan_brief.py`
+
+```
+#!/usr/bin/env python3
+"""check_plan_brief.py - planning gate.
+
+Enforces the plan contract in .skills/planning.md:
+  - a slice brief (docs/plans/<slice>/00_brief.md) carries every required section
+  - the brief has an explicit Owner plan approval (or delegated reviewer) line
+  - a tracked-source change on a feature branch ships with a valid approved brief
+    added/changed on that branch
+
+Usage:
+  check_plan_brief.py <brief.md> [<brief.md> ...]   # validate specific briefs
+  check_plan_brief.py --gate                        # read changed paths on stdin
+  check_plan_brief.py --gate --base <ref>           # explicit base branch/ref
+
+Environment:
+  PLAN_GATE_TRIGGER_DIRS  source dirs (falls back to DOC_GATE_TRIGGER_DIRS, then default)
+  GITHUB_HEAD_REF         branch name in CI when HEAD is detached
+  PLAN_GATE_BASE          base ref for --gate (falls back to origin/main, origin/master,
+                          main, master)
+
+Called by:
+  - .githooks/pre-commit   (piped: git diff --cached --name-only)
+  - .github/workflows/docs-check.yml  (piped: git diff --name-only <range>)
+
+Exit codes: 0 = pass, 1 = fail, 2 = usage.
+"""
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+DEFAULT_TRIGGER_DIRS = "src lib app packages web server"
+BRIEF_PATH_RE = re.compile(r"^docs/plans/.+/00_brief\.md$")
+BINARY_EXTS = (
+    ".png", ".jpg", ".jpeg", ".gif", ".pdf", ".ttf", ".otf", ".woff", ".woff2",
+    ".bin", ".exe", ".dll", ".zip",
+)
+PLACEHOLDER_VALUES = {"pending", "tbd", "todo", "none", "n/a", "-"}
+
+
+def parse_blocks(text: str) -> list[tuple[str, str]]:
+    """Return (label, body) blocks from markdown headings and bold labels."""
+    lines = text.splitlines()
+    blocks: list[tuple[str, str]] = []
+
+    label, body = None, []
+
+    def flush():
+        nonlocal label, body
+        if label is not None:
+            blocks.append((label, "\n".join(body).strip()))
+        label, body = None, []
+
+    for line in lines:
+        m = re.match(r"^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$", line)
+        if m:
+            flush()
+            label = m.group(1)
+        elif label is not None:
+            body.append(line)
+    flush()
+
+    label, body = None, []
+    for line in lines:
+        if re.match(r"^\s{0,3}#{1,6}\s+", line):
+            flush()
+            continue
+        m = re.match(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)?\*\*(.+?)\*\*\s*[:.\-]?\s*(.*)$", line)
+        if m and len(m.group(1)) <= 90:
+            flush()
+            label = m.group(1)
+            body = [m.group(2)] if m.group(2).strip() else []
+        elif label is not None:
+            body.append(line)
+    flush()
+    return blocks
+
+
+def _nonempty(label: str, body: str) -> bool:
+    return bool(body.strip())
+
+
+def _approach_why(label: str, body: str) -> bool:
+    return _nonempty(label, body) and bool(
+        re.search(r"\bwhy\b|\bbecause\b|\brationale\b|\breason\b", label + " " + body, re.I)
+    )
+
+
+def _risk_level(label: str, body: str) -> bool:
+    return _nonempty(label, body) and bool(re.search(r"\bL[0-4]\b", label + " " + body))
+
+
+def _acceptance(label: str, body: str) -> bool:
+    combined = label + " " + body
+    return _nonempty(label, body) and bool(re.search(r"\bpass\b", combined, re.I)) and bool(
+        re.search(r"\bfail\b", combined, re.I)
+    )
+
+
+def _verification(label: str, body: str) -> bool:
+    return _nonempty(label, body) and "`" in (label + " " + body)
+
+
+# (display name, label regex, validator, failure description)
+REQUIREMENTS = [
+    ("Problem", r"\bproblem\b", _nonempty, "Problem (one sentence)"),
+    ("Approach + why", r"\bapproach\b", _approach_why, "Approach + why"),
+    ("Scope", r"\bscope\b", _nonempty, "Scope"),
+    ("Non-goals", r"\bnon[- ]?goals?\b|\bout[- ]of[- ]scope\b", _nonempty, "Non-goals"),
+    ("Blast radius", r"\bblast radius\b", _nonempty, "Blast radius"),
+    ("Risk level", r"\brisk(?:\s+level)?\b", _risk_level, "Risk level (L0-L4)"),
+    ("State", r"\bstate\b", _nonempty, "Riskiest slice: State"),
+    ("Transitions", r"\btransitions?\b", _nonempty, "Riskiest slice: Transitions"),
+    ("Preconditions", r"\bpreconditions?\b", _nonempty, "Riskiest slice: Preconditions"),
+    ("Postconditions", r"\bpostconditions?\b", _nonempty, "Riskiest slice: Postconditions"),
+    ("Invariants", r"\binvariants?\b", _nonempty, "Riskiest slice: Invariants"),
+    ("Liveness", r"\bliveness\b", _nonempty, "Riskiest slice: Liveness"),
+    ("Acceptance criteria", r"\bacceptance criteria\b", _acceptance, "Acceptance criteria (pass/fail)"),
+    ("Verification plan", r"\bverification plan\b", _verification, "Verification plan with exact commands"),
+    ("Rollback / recovery", r"\brollback\b|\brecovery\b", _nonempty, "Rollback / recovery"),
+    ("The diff", r"\bdiff\b", _nonempty, "The diff (smallest coherent change)"),
+    ("Governing docs", r"\bgoverning\b", _nonempty, "Governing docs, inline where they apply"),
+]
+
+
+def has_approval(text: str) -> bool:
+    for line in text.splitlines():
+        s = line.strip()
+        if "plan approval" not in s.lower():
+            continue
+        s = re.sub(r"^[-*+]\s+", "", s).replace("**", "")
+        m = re.match(r"(.+?plan approval)\s*[:=\u2014\u2013-]\s*(.+)$", s, re.I)
+        if not m:
+            continue
+        label = m.group(1).strip().lower()
+        if not any(k in label for k in ("owner", "delegat", "reviewer")):
+            continue
+        value = m.group(2).strip()
+        if not value or "<" in value or ">" in value:
+            continue
+        if value.lower() in PLACEHOLDER_VALUES:
+            continue
+        return True
+    return False
+
+
+def validate_text(text: str) -> list[str]:
+    """Return a list of contract problems; empty means the brief is valid."""
+    blocks = parse_blocks(text)
+    problems: list[str] = []
+    for _name, pattern, validator, desc in REQUIREMENTS:
+        rx = re.compile(pattern, re.I)
+        ok = any(rx.search(label) and validator(label, body) for label, body in blocks)
+        if not ok:
+            problems.append(f"missing or weak: {desc}")
+    if not re.search(r"\.skills/|AGENTS\.md", text):
+        problems.append("missing inline reference to a governing doc (.skills/<name>.md or AGENTS.md)")
+    if not has_approval(text):
+        problems.append("missing explicit approval line: 'Owner plan approval: <date/name>' "
+                        "(or delegated reviewer approval)")
+    return problems
+
+
+def _git(args: list[str]) -> str:
+    r = subprocess.run(["git", *args], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else ""
+
+
+def _ref_exists(ref: str) -> bool:
+    r = subprocess.run(
+        ["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
+        capture_output=True,
+    )
+    return r.returncode == 0
+
+
+def _is_binary(path: str) -> bool:
+    return path.lower().endswith(BINARY_EXTS)
+
+
+def _source_changed(changed: list[str]) -> list[str]:
+    dirs = (
+        os.environ.get("PLAN_GATE_TRIGGER_DIRS")
+        or os.environ.get("DOC_GATE_TRIGGER_DIRS")
+        or DEFAULT_TRIGGER_DIRS
+    ).split()
+    out = []
+    for f in changed:
+        if _is_binary(f):
+            continue
+        if any(f.startswith(d.rstrip("/") + "/") for d in dirs):
+            out.append(f)
+    return out
+
+
+def gate(changed: list[str], base: str | None = None) -> int:
+    source = _source_changed(changed)
+    if not source:
+        print("check_plan_brief: PASS - no tracked-source change, plan gate not triggered.")
+        return 0
+
+    branch = (
+        os.environ.get("GITHUB_HEAD_REF")
+        or _git(["rev-parse", "--abbrev-ref", "HEAD"]).strip()
+        or _git(["symbolic-ref", "--short", "HEAD"]).strip()
+    )
+    if branch in ("main", "master", ""):
+        print(f"check_plan_brief: PASS - on '{branch or 'unknown'}', not a feature branch; plan gate skipped.")
+        return 0
+
+    base_ref = base or os.environ.get("PLAN_GATE_BASE")
+    if not base_ref:
+        for ref in ("origin/main", "origin/master", "main", "master"):
+            if _ref_exists(ref):
+                base_ref = ref
+                break
+    if base_ref and not _ref_exists(base_ref):
+        base_ref = None
+
+    if base_ref:
+        changed_on_branch = set(_git(["diff", "--name-only", f"{base_ref}...HEAD"]).split())
+        changed_on_branch |= set(_git(["diff", "--cached", "--name-only"]).split())
+        candidates = sorted(
+            p for p in changed_on_branch if BRIEF_PATH_RE.match(p) and Path(p).is_file()
+        )
+    else:
+        candidates = sorted(
+            str(p) for p in Path("docs/plans").glob("**/00_brief.md")
+        ) if Path("docs/plans").is_dir() else []
+
+    failures: list[tuple[str, list[str]]] = []
+    for path in candidates:
+        try:
+            text = Path(path).read_text(encoding="utf-8")
+        except OSError as exc:
+            failures.append((path, [f"unreadable: {exc}"]))
+            continue
+        problems = validate_text(text)
+        if not problems:
+            print(f"check_plan_brief: PASS - approved brief {path} covers the plan contract.")
+            return 0
+        failures.append((path, problems))
+
+    print(f"check_plan_brief: FAIL - tracked-source change on feature branch '{branch}' "
+          "has no valid approved slice brief.")
+    if not candidates:
+        print("  No docs/plans/<slice>/00_brief.md was added/changed on this branch.")
+    for path, problems in failures:
+        print(f"  {path}:")
+        for p in problems:
+            print(f"    - {p}")
+    print("Fix: write docs/plans/<slice>/00_brief.md with every required section and an explicit "
+          "'Owner plan approval: <date/name>' line (see .skills/planning.md).")
+    print("Bypass is git commit --no-verify (a human acknowledging a skipped gate).")
+    return 1
+
+
+def main(argv: list[str]) -> int:
+    args = argv[1:]
+    if "--gate" in args:
+        base = None
+        if "--base" in args:
+            idx = args.index("--base")
+            if idx + 1 >= len(args):
+                print("check_plan_brief: --base needs a ref.", file=sys.stderr)
+                return 2
+            base = args[idx + 1]
+        changed = [line.strip() for line in sys.stdin if line.strip()]
+        return gate(changed, base=base)
+
+    paths = [a for a in args if not a.startswith("-")]
+    if not paths:
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+
+    failed = False
+    for path in paths:
+        try:
+            text = Path(path).read_text(encoding="utf-8")
+        except OSError as exc:
+            print(f"check_plan_brief: FAIL - {path}: unreadable: {exc}")
+            failed = True
+            continue
+        problems = validate_text(text)
+        if problems:
+            failed = True
+            print(f"check_plan_brief: FAIL - {path}")
+            for p in problems:
+                print(f"  - {p}")
+        else:
+            print(f"check_plan_brief: PASS - {path} covers the plan contract.")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv))
+    except KeyboardInterrupt:
+        sys.exit(130)
+```
+
 ### `scripts/list-placeholders.py`
 
 ```
@@ -1284,10 +1634,11 @@ if __name__ == "__main__":
 #!/usr/bin/env bash
 # Pre-commit hook - enforces the docs gate before a commit lands.
 #
-# Three gates, all must pass:
-#   1. check_docs.sh       - a tracked-source change must also change a governance doc.
-#   2. check-docs.py       - no fact may be restated in more than one governance doc.
-#   3. check_file_size.sh  - no source file exceeds MAX_LINES_PER_FILE lines.
+# Four gates, all must pass:
+#   1. check_docs.sh        - a tracked-source change must also change a governance doc.
+#   2. check-docs.py        - no fact may be restated in more than one governance doc.
+#   3. check_file_size.sh   - no source file exceeds MAX_LINES_PER_FILE lines.
+#   4. check_plan_brief.py  - a tracked-source change on a feature branch needs a valid approved brief.
 #
 # Install once, from the repo root:  git config core.hooksPath .githooks
 # (This makes git run this file on every `git commit`.)
@@ -1322,6 +1673,13 @@ fi
 
 # Gate 3: no monoliths. Check the staged source files against the line cap.
 ( cd "$repo_root" && git diff --cached --name-only | bash "$repo_root/scripts/check_file_size.sh" )
+status=$?
+if [ "$status" -ne 0 ]; then
+  exit "$status"
+fi
+
+# Gate 4: a tracked-source change on a feature branch needs a valid approved slice brief.
+( cd "$repo_root" && git diff --cached --name-only | python3 "$repo_root/scripts/check_plan_brief.py" --gate )
 exit $?
 ```
 
@@ -1366,6 +1724,18 @@ jobs:
       - name: Docs gate (no monoliths)
         # Checks all tracked source files against MAX_LINES_PER_FILE (default 400).
         run: git ls-files | bash scripts/check_file_size.sh
+
+      - name: Plan gate (approved brief on a feature branch)
+        env:
+          GITHUB_HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            base=$(git rev-parse HEAD^ 2>/dev/null || echo $GITHUB_SHA)
+            range="${base}...HEAD"
+          else
+            range="${{ github.base_ref }}...HEAD"
+          fi
+          git diff --name-only "${range}" | python3 scripts/check_plan_brief.py --gate
 ```
 
 ## 2. Fill the template from the repo (derive, never invent)
@@ -1406,7 +1776,7 @@ chmod +x .githooks/pre-commit
 
 ```bash
 bash -n scripts/check_docs.sh && bash -n scripts/check_file_size.sh && bash -n .githooks/pre-commit
-python3 -m py_compile scripts/check-docs.py scripts/list-placeholders.py
+python3 -m py_compile scripts/check-docs.py scripts/check_plan_brief.py scripts/list-placeholders.py
 python3 scripts/list-placeholders.py; echo "expect: nothing, exit 0"
 python3 scripts/check-docs.py; echo "expect: PASS, exit 0"
 

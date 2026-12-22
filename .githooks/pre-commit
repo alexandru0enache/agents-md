@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Pre-commit hook - enforces the docs gate before a commit lands.
 #
-# Three gates, all must pass:
-#   1. check_docs.sh       - a tracked-source change must also change a governance doc.
-#   2. check-docs.py       - no fact may be restated in more than one governance doc.
-#   3. check_file_size.sh  - no source file exceeds MAX_LINES_PER_FILE lines.
+# Four gates, all must pass:
+#   1. check_docs.sh        - a tracked-source change must also change a governance doc.
+#   2. check-docs.py        - no fact may be restated in more than one governance doc.
+#   3. check_file_size.sh   - no source file exceeds MAX_LINES_PER_FILE lines.
+#   4. check_plan_brief.py  - a tracked-source change on a feature branch needs a valid approved brief.
 #
 # Install once, from the repo root:  git config core.hooksPath .githooks
 # (This makes git run this file on every `git commit`.)
@@ -39,4 +40,11 @@ fi
 
 # Gate 3: no monoliths. Check the staged source files against the line cap.
 ( cd "$repo_root" && git diff --cached --name-only | bash "$repo_root/scripts/check_file_size.sh" )
+status=$?
+if [ "$status" -ne 0 ]; then
+  exit "$status"
+fi
+
+# Gate 4: a tracked-source change on a feature branch needs a valid approved slice brief.
+( cd "$repo_root" && git diff --cached --name-only | python3 "$repo_root/scripts/check_plan_brief.py" --gate )
 exit $?

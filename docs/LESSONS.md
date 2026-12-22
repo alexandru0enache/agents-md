@@ -42,6 +42,11 @@ gotcha to a hard rule in `AGENTS.md`.
   - **Fix:** Added constraint 7 to `.skills/review-before-landing.md` and updated the `.skills/README.md` index line; `AGENTS.md` already points at that skill for landing.
   - **Verify:** `python3 scripts/build-bootstrap.py --check` OK; `python3 scripts/check-docs.py` PASS; `python3 -m unittest discover -s tests` passed.
 
+- **[2026-12-22] Self-started slices and thin self-approved briefs are blocked by structure, not reminders** — a bare "continue" was read as permission to pick a new slice, and a thin self-approved plan brief passed as a plan. Fixed in three layers: (1) `AGENTS.md` Hard rule "No self-started slices" (owner picks or approves the slate; "continue" only continues the current approved plan/landing; brief + explicit approval line before code), version bumped to v2; (2) new `scripts/check_plan_brief.py` gate checking every slice brief at `docs/plans/<slice>/00_brief.md` for the full contract (problem, approach+why, scope/non-goals, blast radius, L0-L4 risk, riskiest-slice six properties, pass/fail acceptance, verification commands, rollback, diff, inline governing docs, explicit `Owner plan approval:` line) wired into `.githooks/pre-commit` and `.github/workflows/docs-check.yml` for tracked-source changes on feature branches; (3) `.skills/planning.md` Part 0 + Part 3 require an owner-approved brief and one independent adversarial plan review before build.
+  - **Category:** process
+  - **Fix:** `tests/test_check_plan_brief.py` seeds a deliberately weak brief and proves the gate goes red, a complete approved brief passes, and main/non-source changes skip the gate. `ADOPT.md`, `ADOPT-MIGRATE.md`, `README.md`, `.skills/README.md`, and `BOOTSTRAP.md` updated to include the fourth gate.
+  - **Verify:** `python3 -m unittest discover -s tests -v` (11 passed); `python3 scripts/check-docs.py` PASS; `python3 scripts/build-bootstrap.py --check` OK.
+
 - **[YYYY-MM-DD] [title]** — [the problem, the discovery, and the resolution].
   - **Category:** [toolchain | API | behavior | geometry | process]
   - **Fix:** [what actually worked]

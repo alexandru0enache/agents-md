@@ -30,7 +30,7 @@ verification before claiming done, systematic debugging, TDD, design-before-code
 - `systematic-debugging.md` — root cause before fix; 3 failed fixes → question the architecture.
 - `test-driven-development.md` — red → green → refactor; verify against the whole suite.
 - `brainstorming.md` — design before code; surface options for material trade-offs.
-- `planning.md` — brief before build (problem, scope, risk, acceptance, verification); the review checklist that rejects weak plans; embeds the governing skill/rule inline at each step where it applies.
+- `planning.md` — no self-started slices; owner-approved brief (problem, scope, risk, acceptance, verification, governing rules inline) before build; the review checklist that rejects weak plans.
 - `review-before-landing.md` — adversarial review for production-breaking bugs and blast radius; one branch per slice, land only when the slice is complete.
 - `preserve-context.md` — capture state before a session ends; restore and verify before acting.
 - `destructive-command-guardrails.md` — pause and confirm reversibility before `rm -rf`, force-push, `DROP TABLE`, or anything touching prod.

@@ -19,7 +19,7 @@ whole job without asking anything unless a step below explicitly says to ask.
 
 The system is a lean, repo-agnostic governance model: one root `AGENTS.md` (hard rules + the one
 governance rule), two living docs (`docs/REPO_STATE.md`, `docs/LESSONS.md`), a `.skills/` folder of
-plain-Markdown behaviour skills, and three **mechanical gates** (pre-commit hook + CI backstop) that
+plain-Markdown behaviour skills, and four **mechanical gates** (pre-commit hook + CI backstop) that
 enforce rules by blocking commits instead of relying on the model to remember.
 
 ## 1. Locate the target (never ask)
@@ -49,7 +49,7 @@ Copy into the target repo root, preserving the existing `.git`:
 
 - `AGENTS.md`
 - `.agents/extensions.yml`
-- `scripts/check_docs.sh`, `scripts/check-docs.py`, `scripts/check_file_size.sh`, `scripts/list-placeholders.py`
+- `scripts/check_docs.sh`, `scripts/check-docs.py`, `scripts/check_file_size.sh`, `scripts/check_plan_brief.py`, `scripts/list-placeholders.py`
 - `.githooks/pre-commit`
 - `.github/workflows/docs-check.yml`
 - `.skills/` (whole folder)
@@ -102,7 +102,7 @@ chmod +x .githooks/pre-commit
 
 ```bash
 bash -n scripts/check_docs.sh && bash -n scripts/check_file_size.sh && bash -n .githooks/pre-commit
-python3 -m py_compile scripts/check-docs.py scripts/list-placeholders.py
+python3 -m py_compile scripts/check-docs.py scripts/check_plan_brief.py scripts/list-placeholders.py
 python3 scripts/list-placeholders.py; echo "expect: nothing, exit 0"
 python3 scripts/check-docs.py; echo "expect: PASS, exit 0"
 

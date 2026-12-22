@@ -36,3 +36,15 @@ jobs:
       - name: Docs gate (no monoliths)
         # Checks all tracked source files against MAX_LINES_PER_FILE (default 400).
         run: git ls-files | bash scripts/check_file_size.sh
+
+      - name: Plan gate (approved brief on a feature branch)
+        env:
+          GITHUB_HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            base=$(git rev-parse HEAD^ 2>/dev/null || echo $GITHUB_SHA)
+            range="${base}...HEAD"
+          else
+            range="${{ github.base_ref }}...HEAD"
+          fi
+          git diff --name-only "${range}" | python3 scripts/check_plan_brief.py --gate
